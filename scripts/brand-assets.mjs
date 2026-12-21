@@ -34,7 +34,7 @@ const jobs = [
     1200,
     630,
     `<body style="background:#101113;color:#f7f7f4;font-family:'Helvetica Neue',Arial,sans-serif;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between">
-      <img src="${asset("public/waves/3.webp")}" style="position:absolute;right:20px;top:0;width:630px">
+      <img src="${asset("public/waves/wave-start.webp")}" style="position:absolute;right:20px;top:0;width:630px">
       <div style="display:flex;align-items:center;gap:12px;font-size:29px;font-weight:700;letter-spacing:-.055em">
         <img src="${asset("src/assets/symbol-white.png")}" width="44">AXOLOTL
       </div>

@@ -11,7 +11,7 @@ const copy: Record<"ko" | "en", { title: string; lead: string; effective: string
   ko: {
     title: "개인정보처리방침",
     lead: "아홀로틀(Axolotl)이 axolotl.zip에서 어떤 정보를 왜 받고, 얼마나 두고, 어디로 보내는지 적었어요. Presto 앱은 아무 정보도 보내지 않아요.",
-    effective: "시행일 2026년 12월 14일",
+    effective: "시행일 2026년 12월 21일",
     settings: "분석 설정 바꾸기",
     sections: [
       {
@@ -25,7 +25,7 @@ const copy: Record<"ko" | "en", { title: string; lead: string; effective: string
       },
       {
         title: "2. 쓰는 곳",
-        body: ["방문 기록은 사이트를 개선하고 다운로드 수를 확인하는 데 써요. 문의 정보는 내용을 검토하고 답장하는 데만 써요. 광고나 다른 회사에 파는 데 쓰지 않아요."],
+        body: ["방문 기록은 사이트를 개선하고 다운로드 수를 확인하는 데 써요. 문의는 아홀로틀 페이의 관리자 전용 문의함에서 확인해요. 문의 정보는 답변과 요청하신 견적 작성에만 써요. 광고나 다른 회사에 파는 데 쓰지 않아요."],
       },
       {
         title: "3. 보관 기간",
@@ -69,7 +69,7 @@ const copy: Record<"ko" | "en", { title: string; lead: string; effective: string
   en: {
     title: "Privacy policy",
     lead: "What Axolotl (아홀로틀) collects on axolotl.zip, why, for how long, and where it goes. The Presto app sends nothing.",
-    effective: "Effective December 14, 2026",
+    effective: "Effective December 21, 2026",
     settings: "Change analytics settings",
     sections: [
       {
@@ -83,7 +83,7 @@ const copy: Record<"ko" | "en", { title: string; lead: string; effective: string
       },
       {
         title: "2. Why",
-        body: ["We use analytics to improve the site and count downloads. We use inquiry details only to review and answer your request. We don't use it for ads or sell it."],
+        body: ["We use analytics to improve the site and count downloads. We review inquiries in the private Axolotl Pay inbox and use them only to reply and prepare any quote you request. We don't use it for ads or sell it."],
       },
       {
         title: "3. How long",

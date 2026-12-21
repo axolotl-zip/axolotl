@@ -38,7 +38,14 @@ test("only a valid inquiry with both permissions can leave the server", async ()
 
 test("forward only form fields with an independent identity, never visitor headers", async () => {
   const events = [];
+  const deliveries = [];
   const transport = async (url, options) => {
+    if (url === "https://pay.axolotl.zip/api/contact") {
+      assert.deepEqual(options.headers, { "Content-Type": "application/json", Origin: "https://axolotl.zip" });
+      assert.equal(options.redirect, "error");
+      deliveries.push(JSON.parse(options.body));
+      return Response.json({ sent: true });
+    }
     assert.equal(url, "https://us.i.posthog.com/i/v1/analytics/events");
     assert.equal(options.headers.cookie, undefined);
     const { batch } = JSON.parse(options.body);
@@ -51,6 +58,8 @@ test("forward only form fields with an independent identity, never visitor heade
     assert.equal(await submit({ ...fixture, distinct_id: "visitor", extra: "private" }, transport, { cookie: "visitor" }), 200);
   }
   const [event, second] = events;
+  const { $geoip_disable, ...inquiry } = event.properties;
+  assert.deepEqual(deliveries, [inquiry, inquiry]);
   assert.equal(event.event, "contact_submitted");
   assert.equal(event.options.process_person_profile, false);
   assert.notEqual(event.distinct_id, second.distinct_id);
@@ -70,4 +79,23 @@ test("require confirmation for this event, even on a 200 response", async () => 
     async () => Response.json({ results: { wrong: { result: "ok" } } }),
     async (_, { body }) => Response.json({ results: { [JSON.parse(body).batch[0].uuid]: { result: "drop" } } }),
   ]) assert.equal(await submit(fixture, transport), 502);
+});
+
+test("retry an unconfirmed inbox delivery once, without sending the analytics event twice", async () => {
+  for (const success of [true, false]) {
+    let events = 0;
+    let attempts = 0;
+    const result = await submit(fixture, async (url, { body }) => {
+      if (url.startsWith("https://pay.")) {
+        attempts++;
+        if (attempts === 1) throw new Error("timeout");
+        return Response.json({ sent: success });
+      }
+      events++;
+      return Response.json({ results: { [JSON.parse(body).batch[0].uuid]: { result: "ok" } } });
+    });
+    assert.equal(events, 1);
+    assert.equal(attempts, 2);
+    assert.equal(result, success ? 200 : 502);
+  }
 });

@@ -26,6 +26,7 @@ export function Contact() {
   const ko = usePrefs(s => s.lang === "ko");
   const i = ko ? 0 : 1;
   const [status, setStatus] = useState("");
+  const [invalid, setInvalid] = useState("");
   const [ready, setReady] = useState(false);
   const [sending, setSending] = useState(false);
   useEffect(() => setReady(true), []);
@@ -65,6 +66,14 @@ export function Contact() {
     event.preventDefault();
     if (sending) return;
     const form = event.currentTarget;
+    const missing = form.querySelector<HTMLInputElement | HTMLTextAreaElement>("input:invalid, textarea:invalid");
+    if (missing) {
+      setInvalid(missing.name);
+      setStatus("");
+      missing.focus();
+      return;
+    }
+    setInvalid("");
     const data = new FormData(form);
     const payload = {
       ...Object.fromEntries(data), type: data.getAll("type"),
@@ -78,7 +87,7 @@ export function Contact() {
       const response = await fetch("/api/contact", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload), credentials: "omit", redirect: "error",
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(18000),
       });
       if (!response.ok || (await response.json()).sent !== true) throw new Error();
       form.reset();
@@ -92,6 +101,9 @@ export function Contact() {
     }
   }
 
+  const message = (key: string, kr: string, en: string) =>
+    invalid === key && <p className="field-error" role="alert">{ko ? kr : en}</p>;
+
   return (
     <Inquiry className="section split" id="contact">
       <Reveal>
@@ -100,7 +112,7 @@ export function Contact() {
         <a href={`mailto:${company.email}`}>{company.email}</a>
       </Reveal>
       <Reveal className="form-wrap" delay={.08}>
-        <form aria-labelledby="contact-title" className="ph-no-capture" onSubmit={submit} onInput={() => setStatus("")}
+        <form noValidate aria-labelledby="contact-title" className="ph-no-capture" onSubmit={submit} onInput={() => { setStatus(""); setInvalid(""); }}
           aria-busy={sending} method="post" action="/api/contact">
           <fieldset className="fields" disabled={!ready || sending}>
             <div className="pair">
@@ -108,11 +120,13 @@ export function Contact() {
                 <label htmlFor="name">{fields.name[i]}</label>
                 <input id="name" name="name" autoComplete="name" maxLength={90} pattern=".*\S.*" required
                   placeholder={ko ? "이름이나 회사명" : "Your name or company"} />
+                {message("name", "이름이나 회사명을 입력해 주세요.", "Enter your name or company.")}
               </div>
               <div>
                 <label htmlFor="email">{fields.email[i]}</label>
                 <input id="email" name="email" type="email" autoComplete="email" maxLength={254} spellCheck={false} required
                   placeholder="name@company.com" />
+                {message("email", "답장 받을 이메일 주소를 확인해 주세요.", "Enter a valid email address.")}
               </div>
             </div>
             <fieldset>
@@ -136,6 +150,7 @@ export function Contact() {
                   </label>
                 ))}
               </div>
+              {message("type", "프로젝트 종류를 하나 이상 골라 주세요.", "Choose at least one project type.")}
             </fieldset>
             <div>
               <label htmlFor="summary">{fields.summary[i]}</label>
@@ -147,12 +162,14 @@ export function Contact() {
                   field.style.height = "auto";
                   field.style.height = field.scrollHeight + "px";
                 }} />
+                {message("summary", "프로젝트 내용을 적어 주세요.", "Describe your project.")}
             </div>
             <div className="pair">
               <div>
                 <label htmlFor="timeline">{fields.timeline[i]}</label>
                 <input id="timeline" name="timeline" maxLength={120} pattern=".*\S.*" required
                   placeholder={ko ? "예) 3개월 이내, 미정" : "e.g. In 3 months or TBD"} />
+                {message("timeline", "희망 일정을 적어 주세요. 미정이어도 괜찮아요.", "Enter a timeline or write TBD.")}
               </div>
               <div>
                 <label htmlFor="budget">{fields.budget[i]}{optional}</label>
@@ -165,8 +182,8 @@ export function Contact() {
             </div>
             <div className="permissions">
               <p id="contact-notice">
-                {ko ? <>문의를 보내면 이름 또는 회사명, 이메일, 프로젝트 정보가 암호화되어 미국 PostHog로 전송돼요. 답변을 위해 1년간 보관해요. 동의하지 않으면 <a href={`mailto:${company.email}`}>이메일로 문의</a>해 주세요.</>
-                  : <>To reply, we send your name or company, email and project details to PostHog in the US over HTTPS when you submit. We keep them for one year. To skip the form, <a href={`mailto:${company.email}`}>email us</a>.</>}
+                {ko ? <>문의를 보내면 이름 또는 회사명, 이메일, 프로젝트 정보가 암호화되어 미국 PostHog와 아홀로틀 페이 관리자 문의함에 전송돼요. 답변과 요청하신 견적 작성을 위해 1년간 보관해요. 동의하지 않으면 <a href={`mailto:${company.email}`}>이메일로 문의</a>해 주세요.</>
+                  : <>We send your name or company, email and project details to PostHog in the US and the private Axolotl Pay inbox over HTTPS. We keep them for one year to reply and prepare any requested quote. To skip the form, <a href={`mailto:${company.email}`}>email us</a>.</>}
                 {" "}<a href={ko ? "/privacy?lang=ko" : "/privacy?lang=en"} target="_blank" rel="noopener noreferrer">{ko ? "개인정보처리방침" : "Privacy policy"}</a>
               </p>
               <label>
@@ -177,6 +194,8 @@ export function Contact() {
                 <input type="checkbox" name="transfer" required aria-describedby="contact-notice" />
                 {ko ? "개인정보 국외 이전에 동의해요 (미국)" : "I agree to transfer my details to PostHog in the US."}
               </label>
+              {message("collection", "문의하려면 개인정보 수집·이용에 동의해 주세요.", "Please agree to the collection and use of your details.")}
+              {message("transfer", "문의하려면 개인정보 국외 이전에 동의해 주세요.", "Please agree to the transfer of your details.")}
             </div>
             <div className="send">
               <button type="submit">{sending ? (ko ? "보내는 중…" : "Sending…") : (ko ? "문의 보내기" : "Send inquiry")}</button>
@@ -241,7 +260,10 @@ const Inquiry = styled.section`
   .permissions p { font-size: .875rem; color: var(--gray); line-height: 1.7; margin-bottom: .75rem; word-break: keep-all; }
   .permissions a { color: var(--white); display: inline; }
   .permissions label { display: flex; word-break: keep-all; align-items: center; gap: .65rem; margin: 0; padding: .55rem 0; cursor: pointer; font-size: .9rem; font-weight: 450; }
-  .permissions input { margin: 0; flex: none; width: 1.1rem; height: 1.1rem; accent-color: var(--white); cursor: pointer; }
+  .field-error { margin-top: .5rem; color: #ffd2bd; font-size: .95rem; }
+  .permissions input:checked { background: var(--white); }
+  .permissions input:checked::before { content: ""; width: .55rem; height: .3rem; border: solid var(--night); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+  .permissions input { appearance: none; display: inline-grid; place-items: center; border: 1.5px solid #a6b2b2; border-radius: .28rem; margin: 0; flex: none; width: 1.1rem; height: 1.1rem; accent-color: var(--white); cursor: pointer; }
   .send button:disabled { opacity: .6; cursor: wait; }
   .send { display: flex; align-items: center; gap: 1.5rem; }
   .send button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; }

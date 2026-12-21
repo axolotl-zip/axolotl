@@ -20,7 +20,7 @@ function inquiry(data) {
   if (!/^[^\s@]+@[^\s@]+$/.test(fields.email)) return;
   return {
     ...fields, project_types: types, product: "axolotl", source: "contact_form",
-    collection_consent: true, transfer_consent: true, notice_version: "2026-12-14",
+    collection_consent: true, transfer_consent: true, notice_version: "2026-12-21",
     $geoip_disable: true,
   };
 }
@@ -52,6 +52,26 @@ async function capture(properties, request) {
   return result === "ok" || result === "warning";
 }
 
+async function deliver(properties, request) {
+  // Only forward the validated inquiry. Never forward visitor or analytics credentials.
+  const { $geoip_disable, ...fields } = properties;
+  const body = JSON.stringify(fields);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await request("https://pay.axolotl.zip/api/contact", {
+        method: "POST", redirect: "error", signal: AbortSignal.timeout(3500),
+        headers: { "Content-Type": "application/json", Origin: "https://axolotl.zip" },
+        body,
+      });
+      if (response.ok && (await response.json()).sent === true) return true;
+      if (response.status >= 400 && response.status < 500) return false;
+    } catch {
+      // A lost response is safe to retry. Pay coalesces identical submissions for two minutes.
+    }
+  }
+  return false;
+}
+
 export async function contact(req, res, request = fetch) {
   function reply(status) {
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
@@ -76,7 +96,8 @@ export async function contact(req, res, request = fetch) {
   }
   if (!properties) return reply(400);
   try {
-    return reply(await capture(properties, request) ? 200 : 502);
+    if (!await capture(properties, request)) return reply(502);
+    return reply(await deliver(properties, request) ? 200 : 502);
   } catch {
     return reply(502);
   }

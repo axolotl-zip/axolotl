@@ -11,8 +11,8 @@ const text = {
   ko: {
     title: "사이트 사용 분석을 허용할까요?",
     body: [
-      "사이트를 고치는 데 쓰려고, 어디를 눌렀고 어디까지 내려 봤는지를 PostHog(미국)로 보내요. 다시 온 방문인지 알 수 있게 쿠키를 하나 저장하고, 기록은 1년 동안 보관돼요.",
-      "방문 분석에는 입력한 글자나 화면 녹화를 보내지 않아요. 문의 전송은 별도로 동의해요. 거부해도 사이트는 똑같이 쓸 수 있고, 그때는 쿠키 없이 방문 수만 세요. 바닥글의 「분석 설정」에서 언제든 바꿀 수 있어요.",
+      "분석을 허용하면 클릭한 위치와 재방문 기록을 미국의 PostHog로 보내요. 브라우저에 방문자를 구분하는 쿠키를 저장하고, 분석 기록은 1년간 보관해요.",
+      "방문 분석에는 입력한 글자나 화면 녹화를 보내지 않아요. 문의 전송은 별도로 동의해요. 거부해도 사이트는 똑같이 쓸 수 있고, 그때는 방문자 식별 쿠키 없이 방문·다운로드 등 기본 통계를 집계해요. 바닥글의 「분석 설정」에서 언제든 바꿀 수 있어요.",
     ],
     policy: "개인정보처리방침",
     deny: "거부",
@@ -22,7 +22,7 @@ const text = {
     title: "Allow usage analytics?",
     body: [
       "To improve this site, we send what you click and how far you scroll to PostHog (US). We store one cookie to tell repeat visits apart, and keep the records for 1 year.",
-      "Analytics excludes typed text and screen recordings. The inquiry form asks separately for consent. If you decline, the site works the same and we only count visits, without cookies. You can change this any time under “Analytics settings” in the footer.",
+      "Analytics excludes typed text and screen recordings. The inquiry form asks separately for consent. If you decline, the site works the same and we collect basic visit and download statistics without visitor cookies. You can change this any time under “Analytics settings” in the footer.",
     ],
     policy: "Privacy policy",
     deny: "Decline",
@@ -32,7 +32,8 @@ const text = {
 
 export function ConsentBanner() {
   const lang = usePrefs((s) => s.lang);
-  const { choice, open, decide, reopen } = useConsent();
+  const { choice, open, decide, reopen, close } = useConsent();
+  const privacy = useRoute(s => s.path === "/privacy");
   const home = useRoute(s => s.path === "/");
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -40,7 +41,7 @@ export function ConsentBanner() {
     return () => clearTimeout(t);
   }, []);
   const t = text[lang];
-  const show = open || (ready && choice === null && navigator.doNotTrack !== "1");
+  const show = open || (!privacy && ready && choice === null && navigator.doNotTrack !== "1");
   const actions = (
     <Buttons>
       <button type="button" onClick={() => decide("denied")} aria-pressed={choice === "denied"}>
@@ -80,7 +81,7 @@ export function ConsentBanner() {
           {t.body.map((p) => (
             <p key={p}>{p}</p>
           ))}
-          <Link className="policy" href="/privacy">
+          <Link className="policy" href="/privacy" onClick={close}>
             {t.policy}
           </Link>
           {actions}

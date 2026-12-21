@@ -63,7 +63,7 @@ export function createSite(manifests: ProjectManifest[]) {
     brand: axolotl,
     title: ["개인정보처리방침 · Axolotl", "Privacy policy · Axolotl"],
     description: [
-      "아홀로틀이 axolotl.zip에서 받는 정보, 보관 기간, 국외 이전과 분석 설정을 바꾸는 방법이에요.",
+      "아홀로틀 홈페이지의 개인정보 처리 목적과 항목, 보유기간, 국외 이전 및 정보주체의 권리 행사 절차를 안내합니다.",
       "What Axolotl collects on axolotl.zip, how long it is kept, where it goes, and how to change your analytics choice.",
     ],
     image: ["/og/axolotl.png", "/og/axolotl.png"],

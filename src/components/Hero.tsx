@@ -142,13 +142,9 @@ const Stage = styled.div`
     background: radial-gradient(ellipse at center, var(--halo), transparent 70%);
   }
   img, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  canvas { opacity: 0; }
-  .sculpture[data-ready="true"] canvas { opacity: 1; }
+  /* The poster is the renderer's first frame. Swap both layers in the same paint. */
+  .sculpture[data-ready="false"] canvas,
   .sculpture[data-ready="true"] img { visibility: hidden; }
-  @media (prefers-reduced-motion: no-preference) {
-    canvas { transition: opacity .35s; }
-    .sculpture[data-ready="true"] img { transition: visibility 0s .35s; }
-  }
   @media (max-width: 800px) and (orientation: portrait), (max-width: ${breakpoints.phone}px) {
     flex-direction: column;
     align-items: stretch;

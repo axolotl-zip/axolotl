@@ -15,7 +15,7 @@ async function variants(file, widths) {
   }
 }
 
-await variants(join(dist, "waves/3.webp"), [480, 800, 1200]);
+await variants(join(dist, "waves/wave-start.webp"), [480, 800, 1200]);
 for (const id of readdirSync(join(root, "projects"))) {
   const { card } = JSON.parse(readFileSync(join(root, "projects", id, "project.json"), "utf8"));
   for (const name of new Set([card.shot.light, card.shot.dark])) {

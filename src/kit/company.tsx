@@ -22,7 +22,7 @@ export const company = {
   name: ["아홀로틀(Axolotl)", "Axolotl (아홀로틀)"] as Text,
   owner: ["유성윤", "Sungyun Lyu"] as Text,
   registration: "381-44-01426",
-  email: "me@3xhaust.dev",
+  email: "sungyun@axolotl.zip",
 };
 
 type Lang = "ko" | "en";

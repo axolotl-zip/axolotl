@@ -205,7 +205,7 @@ const sections: Record<Language, Article[]> = {
     },
     {
       title: "개인정보 처리방침의 변경",
-      paragraphs: ["이 방침은 2026년 12월 21일부터 시행합니다. 이번 개정에서는 관리자 문의함의 이용과 견적 작성에 관한 사항, 권리 행사 절차를 명시했습니다. 이후 변경 시 시행일과 변경 내용을 이 페이지에 공개합니다."],
+      paragraphs: ["이 방침은 2026년 12월 21일부터 시행합니다. 이번 개정에서는 관리자 문의함의 이용과 견적 작성에 관한 사항, 권리 행사 절차를 명시했습니다. 2026년 12월 28일에 문의 이메일을 변경했습니다. 이후 변경 시 시행일과 변경 내용을 이 페이지에 공개합니다."],
     },
   ],
   en: [
@@ -286,7 +286,7 @@ const sections: Record<Language, Article[]> = {
     },
     {
       title: "Policy revisions",
-      paragraphs: ["This policy takes effect on December 21, 2026. This revision explains how we manage inquiries, prepare quotes and handle rights requests. We publish subsequent changes and effective dates here."],
+      paragraphs: ["This policy takes effect on December 21, 2026. This revision explains how we manage inquiries, prepare quotes and handle rights requests. On December 28, 2026, we changed our contact email address. We publish subsequent changes and effective dates here."],
     },
   ],
 };

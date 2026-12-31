@@ -88,6 +88,7 @@ function sitePlugin(): Plugin {
 }
 
 export default defineConfig({
+  envPrefix: "PUBLIC_",
   plugins: [react(), sitePlugin()],
   resolve: {
     alias: { "@axolotl/kit": resolve(root, "src/kit/index.ts") },

@@ -94,5 +94,6 @@ export default defineConfig({
     preserveSymlinks: true,
     dedupe: ["react", "react-dom", "styled-components", "motion", "zustand"],
   },
+  server: { proxy: { "/api/apply": { target: "http://127.0.0.1:3480", headers: { Origin: "https://axolotl.zip" } } } },
   build: { outDir: "dist", assetsInlineLimit: 0, manifest: true },
 });

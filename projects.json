@@ -46,5 +46,12 @@
     "repo": "3x-haust/gitdb",
     "dir": "web",
     "ref": "57cfe9784a69a40fc07a13ac30f502d95c05b8d9"
+  },
+  {
+    "id": "finthon",
+    "repo": "3x-haust/finthon",
+    "dir": "site",
+    "ref": "9d3958658476f89c36683f7ce8cf455244a15cba",
+    "private": true
   }
 ]

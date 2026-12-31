@@ -17,6 +17,7 @@ const credits: Record<string, string> = {
   "oh-my-design": "AI · Design tools",
   mimikyu: "AI · Design tools",
   gitdb: "Data · Library development",
+  finthon: "Event · Web design & development",
 };
 
 function CardImage({ src, width, height }: { src: string; width: number; height: number }) {

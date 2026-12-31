@@ -3,6 +3,7 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 
+import { apply, applyPath } from "./apply.mjs";
 import { contact } from "./contact.mjs";
 
 const args = process.argv.slice(2);
@@ -104,6 +105,8 @@ function send(req, res, file, status = 200) {
 
 createServer((req, res) => {
   if (req.url === "/api/contact") return contact(req, res);
+  const event = applyPath.exec(req.url || "")?.[1];
+  if (event) return apply(req, res, event);
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.statusCode = 405;
     res.end();
